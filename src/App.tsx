@@ -10,7 +10,7 @@ import {
 } from './graphql/operations'
 import './App.css'
 
-// メモ1件分のデータ構造（型）を定義
+// Define the Note type
 type Note = {
   userId: string
   noteId: string
@@ -19,13 +19,13 @@ type Note = {
   updatedAt: string
 }
 
-// NoteAppコンポーネントに渡すプロパティの型を定義
+// Define NoteApp props
 type NoteAppProps = {
   user: AuthUser
   signOut?: () => void
 }
 
-// アプリケーションのメイン画面を定義
+// Define the main application view
 function NoteApp({ user, signOut }: NoteAppProps) {
   const client = useMemo(() => generateClient(), [])
   const [content, setContent] = useState('')
@@ -34,7 +34,7 @@ function NoteApp({ user, signOut }: NoteAppProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  // メモ一覧取得
+  // Fetch notes
   const refreshNotes = async () => {
     const result = await client.graphql({
       query: listNotes,
@@ -43,7 +43,7 @@ function NoteApp({ user, signOut }: NoteAppProps) {
     setNotes(result.data.listNotes)
   }
 
-  // 初回表示時にメモを取得
+  // Fetch notes on mount
   useEffect(() => {
     const loadNotes = async () => {
       try {
@@ -52,7 +52,7 @@ function NoteApp({ user, signOut }: NoteAppProps) {
         await refreshNotes()
       } catch (err) {
         console.error(err)
-        setError('メモの取得に失敗しました。')
+        setError('Failed to fetch notes.')
       } finally {
         setLoading(false)
       }
@@ -61,7 +61,7 @@ function NoteApp({ user, signOut }: NoteAppProps) {
     void loadNotes()
   }, [])
 
-  // メモの登録・更新
+  // Create or update a note
   const handleSave = async () => {
     const trimmedContent = content.trim()
     if (!trimmedContent || loading) return
@@ -92,25 +92,25 @@ function NoteApp({ user, signOut }: NoteAppProps) {
       await refreshNotes()
     } catch (err) {
       console.error(err)
-      setError('メモの保存に失敗しました。')
+      setError('Failed to save note.')
     } finally {
       setLoading(false)
     }
   }
 
-  // 入力欄のクリア
+  // Clear input fields
   const handleClear = () => {
     setContent('')
     setEditingId(null)
   }
 
-  // メモの編集
+  // Edit a note
   const handleEdit = (note: Note) => {
     setContent(note.content)
     setEditingId(note.noteId)
   }
 
-  // メモの削除
+  // Delete a note
   const handleDelete = async (noteId: string) => {
     if (loading) return
 
@@ -132,13 +132,13 @@ function NoteApp({ user, signOut }: NoteAppProps) {
       await refreshNotes()
     } catch (err) {
       console.error(err)
-      setError('メモの削除に失敗しました。')
+      setError('Failed to delete note.')
     } finally {
       setLoading(false)
     }
   }
 
-  // アプリ画面の表示内容を定義
+  // Define the app layout
   return (
     <div className="app">
       <div className="account-bar">
@@ -199,7 +199,7 @@ function NoteApp({ user, signOut }: NoteAppProps) {
   )
 }
 
-// Cognito認証を管理し、認証済みユーザーにメモ帳アプリの画面を表示するコンポーネント
+// Component that handles Cognito authentication and displays the note app to authenticated users
 function App() {
   return (
     <Authenticator>

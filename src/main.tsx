@@ -5,7 +5,7 @@ import App from './App'
 import '@aws-amplify/ui-react/styles.css'
 import './index.css'
 
-// Cognito認証とGraphQL API接続の設定
+// Configure Cognito authentication and GraphQL API
 Amplify.configure({
   Auth: {
     Cognito: {
@@ -25,7 +25,7 @@ Amplify.configure({
   },
 })
 
-// Reactアプリの画面描画
+// Render the React app
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
