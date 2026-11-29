@@ -1,75 +1,88 @@
-# React + TypeScript + Vite
+# Simple Note App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Overview
 
-Currently, two official plugins are available:
+A simple note-taking application built using AWS managed services. It provides user authentication and features for creating, viewing, updating, and deleting notes. This repository includes the infrastructure implementation using AWS CloudFormation.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Technologies Used
 
-## React Compiler
+| Technology | Purpose |
+| --- | --- |
+| React / TypeScript | Frontend |
+| Vite | Build tool and development server |
+| Amazon Cognito | User authentication |
+| AWS AppSync | GraphQL API |
+| Amazon DynamoDB | Note data storage |
+| AWS CloudFormation | AWS resource provisioning |
+| AWS Amplify Hosting | Frontend hosting |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Prerequisites
 
-## Expanding the ESLint configuration
+Prepare the following:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- An AWS account
+- AWS CLI
+- Git
+- Node.js
+- npm
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+*The AWS resources are configured to be deployed in the Tokyo Region (`ap-northeast-1`). If you want to deploy them in another region, modify the source files as needed.*
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Setup Instructions
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 1. Clone the Repository
 
+```bash
+git clone https://github.com/akitkc/simple-note-app.git
+cd simple-note-app
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### 2. Deploy AWS Resources
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Use CloudFormation to provision the AWS resources.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+aws cloudformation deploy `
+  --template-file infrastructure/template.yaml `
+  --stack-name simple-note-app `
+  --capabilities CAPABILITY_IAM `
+  --region ap-northeast-1
 ```
+
+### 3. Create the Environment Variable File
+
+Retrieve the information for the resources created by CloudFormation.
+
+```powershell
+aws cloudformation describe-stacks `
+  --stack-name simple-note-app `
+  --query "Stacks[0].Outputs" `
+  --output table `
+  --region ap-northeast-1
+```
+
+Create a `.env.local` file and set the values of `UserPoolId`, `UserPoolClientId`, and `GraphQLApiUrl` as follows:
+
+```dotenv
+VITE_USER_POOL_ID=...
+VITE_USER_POOL_CLIENT_ID=...
+VITE_GRAPHQL_API_URL=...
+```
+
+### 4. Install Dependencies
+
+Install the required packages.
+
+```bash
+npm ci
+```
+
+### 5. Deploy to Amplify Hosting
+
+To publish the application, build it using the following command:
+
+```bash
+npm run build
+```
+
+Select all files inside the generated `dist` folder and compress them into a ZIP file. Then, manually deploy the ZIP file to AWS Amplify Hosting through the AWS Management Console.
