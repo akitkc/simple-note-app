@@ -1,32 +1,18 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: >
-  Simple Note App infrastructure:
-  Cognito, AppSync, DynamoDB, IAM and Amplify Hosting.
+Description: >-
+  Simple Note App backend infrastructure: Cognito, AppSync (APPSYNC_JS),
+  DynamoDB, and IAM.
 
 Parameters:
   AppName:
     Type: String
     Default: simple-note-app
-
-  GitHubRepositoryUrl:
-    Type: String
-    Description: https://github.com/OWNER/REPOSITORY
-
-  GitHubAccessToken:
-    Type: String
-    NoEcho: true
-    MinLength: 1
-
-  GitHubBranchName:
-    Type: String
-    Default: main
+    Description: Prefix used for resource names.
 
 Resources:
-
-  # --------------------------------------------------
-  # Cognito
-  # --------------------------------------------------
-
+  # ------------------------------------------------------------
+  # Cognito: email sign-in User Pool and public SPA app client
+  # ------------------------------------------------------------
   NoteUserPool:
     Type: AWS::Cognito::UserPool
     Properties:
@@ -51,10 +37,9 @@ Resources:
         - ALLOW_USER_SRP_AUTH
         - ALLOW_REFRESH_TOKEN_AUTH
 
-  # --------------------------------------------------
-  # DynamoDB
-  # --------------------------------------------------
-
+  # ------------------------------------------------------------
+  # DynamoDB: userId (partition key) + noteId (sort key)
+  # ------------------------------------------------------------
   NotesTable:
     Type: AWS::DynamoDB::Table
     DeletionPolicy: Retain
@@ -75,10 +60,9 @@ Resources:
       SSESpecification:
         SSEEnabled: true
 
-  # --------------------------------------------------
-  # IAM Role for AppSync
-  # --------------------------------------------------
-
+  # ------------------------------------------------------------
+  # IAM role assumed by AppSync to access the DynamoDB table
+  # ------------------------------------------------------------
   AppSyncDynamoDBRole:
     Type: AWS::IAM::Role
     Properties:
@@ -104,10 +88,9 @@ Resources:
                   - dynamodb:DeleteItem
                 Resource: !GetAtt NotesTable.Arn
 
-  # --------------------------------------------------
-  # AppSync API
-  # --------------------------------------------------
-
+  # ------------------------------------------------------------
+  # AppSync: Cognito User Pool authorization
+  # ------------------------------------------------------------
   NotesGraphQLApi:
     Type: AWS::AppSync::GraphQLApi
     Properties:
@@ -153,10 +136,9 @@ Resources:
         AwsRegion: !Ref AWS::Region
         TableName: !Ref NotesTable
 
-  # --------------------------------------------------
-  # AppSync Resolvers
-  # --------------------------------------------------
-
+  # ------------------------------------------------------------
+  # AppSync resolvers: JavaScript runtime (APPSYNC_JS)
+  # ------------------------------------------------------------
   ListNotesResolver:
     Type: AWS::AppSync::Resolver
     DependsOn:
@@ -205,7 +187,6 @@ Resources:
 
         export function request(ctx) {
           const now = util.time.nowISO8601();
-
           return {
             operation: 'PutItem',
             key: util.dynamodb.toMapValues({
@@ -299,61 +280,13 @@ Resources:
           return true;
         }
 
-  # --------------------------------------------------
-  # Amplify Hosting
-  # --------------------------------------------------
-
-  NoteAmplifyApp:
-    Type: AWS::Amplify::App
-    Properties:
-      Name: !Ref AppName
-      Repository: !Ref GitHubRepositoryUrl
-      AccessToken: !Ref GitHubAccessToken
-      Platform: WEB
-      BuildSpec: |
-        version: 1
-        frontend:
-          phases:
-            preBuild:
-              commands:
-                - npm ci
-            build:
-              commands:
-                - npm run build
-          artifacts:
-            baseDirectory: dist
-            files:
-              - '**/*'
-          cache:
-            paths:
-              - node_modules/**/*
-
-  NoteAmplifyBranch:
-    Type: AWS::Amplify::Branch
-    Properties:
-      AppId: !GetAtt NoteAmplifyApp.AppId
-      BranchName: !Ref GitHubBranchName
-      EnableAutoBuild: true
-      Stage: PRODUCTION
-      EnvironmentVariables:
-        - Name: VITE_USER_POOL_ID
-          Value: !Ref NoteUserPool
-        - Name: VITE_USER_POOL_CLIENT_ID
-          Value: !Ref NoteUserPoolClient
-        - Name: VITE_GRAPHQL_API_URL
-          Value: !GetAtt NotesGraphQLApi.GraphQLUrl
-
-# --------------------------------------------------
-# Outputs
-# --------------------------------------------------
-
 Outputs:
   UserPoolId:
     Description: Cognito User Pool ID
     Value: !Ref NoteUserPool
 
   UserPoolClientId:
-    Description: Cognito User Pool Client ID
+    Description: Cognito App Client ID
     Value: !Ref NoteUserPoolClient
 
   GraphQLApiUrl:
@@ -363,11 +296,3 @@ Outputs:
   DynamoDBTableName:
     Description: DynamoDB Notes table name
     Value: !Ref NotesTable
-
-  AmplifyAppId:
-    Description: Amplify Hosting App ID
-    Value: !GetAtt NoteAmplifyApp.AppId
-
-  AmplifyBranchUrl:
-    Description: Amplify Hosting URL
-    Value: !Sub 'https://${GitHubBranchName}.${NoteAmplifyApp.DefaultDomain}'
