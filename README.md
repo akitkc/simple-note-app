@@ -2,7 +2,7 @@
 
 ## Overview
 
-A simple note-taking application built using AWS managed services. It provides user authentication and features for creating, viewing, updating, and deleting notes. This repository includes the infrastructure implementation using AWS CloudFormation.
+A simple note-taking application built with AWS managed services. It provides user authentication and features to create, view, update, and delete notes. This repository also includes AWS CloudFormation templates for provisioning the infrastructure.
 
 ### Technologies Used
 
@@ -13,12 +13,12 @@ A simple note-taking application built using AWS managed services. It provides u
 | Amazon Cognito | User authentication |
 | AWS AppSync | GraphQL API |
 | Amazon DynamoDB | Note data storage |
-| AWS CloudFormation | AWS resource provisioning |
+| AWS CloudFormation | AWS resource management |
 | AWS Amplify Hosting | Frontend hosting |
 
 ## Prerequisites
 
-Prepare the following:
+Make sure you have the following:
 
 - An AWS account
 - AWS CLI
@@ -26,7 +26,7 @@ Prepare the following:
 - Node.js
 - npm
 
-*The AWS resources are configured to be deployed in the Tokyo Region (`ap-northeast-1`). If you want to deploy them in another region, modify the source files as needed.*
+*The CloudFormation template is configured for the Asia Pacific (Tokyo) Region. If you want to deploy the resources in another region, modify the source files as needed.*
 
 ## Setup Instructions
 
@@ -49,9 +49,9 @@ aws cloudformation deploy `
   --region ap-northeast-1
 ```
 
-### 3. Create the Environment Variable File
+### 3. Create the Environment Variables File
 
-Retrieve the information for the resources created by CloudFormation.
+Retrieve the resource information created by CloudFormation.
 
 ```powershell
 aws cloudformation describe-stacks `
@@ -85,4 +85,4 @@ To publish the application, build it using the following command:
 npm run build
 ```
 
-Select all files inside the generated `dist` folder and compress them into a ZIP file. Then, manually deploy the ZIP file to AWS Amplify Hosting through the AWS Management Console.
+Select all files in the generated `dist` folder and package them into a ZIP file. Then, manually deploy the ZIP file to AWS Amplify Hosting through the AWS Management Console.
