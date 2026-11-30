@@ -19,7 +19,7 @@ AWSのマネージドサービスを利用したシンプルなメモ帳アプ�
 | Amazon Cognito      | ユーザー認証                 |
 | AWS AppSync         | GraphQL API                  |
 | Amazon DynamoDB     | メモデータの保存             |
-| AWS CloudFormation  | AWSリソースの構築            |
+| AWS CloudFormation  | AWSリソースの管理            |
 | AWS Amplify Hosting | フロントエンドのホスティング |
 
 ## 前提事項
@@ -85,7 +85,7 @@ npm ci
 
 ### 5. Amplify Hostingへのデプロイ
 
-本番公開する場合は、以下のコマンドでビルドします。
+以下のコマンドでアプリケーションをビルドします。
 
 ```
 npm run build
