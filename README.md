@@ -1,8 +1,14 @@
+[日本語版 README](README.ja.md)
+
 # Simple Note App
 
 ## Overview
 
 A simple note-taking application built with AWS managed services. It provides user authentication and features to create, view, update, and delete notes. This repository also includes AWS CloudFormation templates for provisioning the infrastructure.
+
+This application is a sample project designed to help you learn how AWS services work together. For more detailed design information and implementation instructions, see the following article.
+
+[AWS Note-Taking App with Amplify, AppSync, DynamoDB, and Cognito](https://zenn.dev/akitk/books/simple-note-app)
 
 ### Technologies Used
 
