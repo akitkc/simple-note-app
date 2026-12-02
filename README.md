@@ -8,7 +8,7 @@ A simple note-taking application built with AWS managed services. It provides us
 
 This application is a sample project designed to help you learn how AWS services work together. For more detailed design information and implementation instructions, see the following article.
 
-[AWS Note-Taking App with Amplify, AppSync, DynamoDB, and Cognito](https://zenn.dev/akitk/books/simple-note-app)
+[AWS Note-Taking App with Amplify, AppSync, DynamoDB, and Cognito](https://zenn.dev/akitkc/books/simple-note-app)
 
 ### Technologies Used
 

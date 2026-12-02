@@ -8,7 +8,7 @@ AWSのマネージドサービスを利用したシンプルなメモ帳アプ�
 
 本アプリケーションはAWSサービス間の連携を学習するためのサンプルアプリケーションです。より詳細な設計や実装手順は以下の記事で解説しています。
 
-[AWSでつくるメモ帳アプリ ～ Amplify+AppSync+DynamoDB+Cognito](https://zenn.dev/akitk/books/simple-note-app)
+[AWSでつくるメモ帳アプリ ～ Amplify+AppSync+DynamoDB+Cognito](https://zenn.dev/akitkc/books/simple-note-app)
 
 ### 使用技術
 
